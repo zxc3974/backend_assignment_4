@@ -13,4 +13,5 @@ export const requireAuth = (req: Request, res: Response, next: NextFunction): vo
             )
         )
     }
+    next()
 }
