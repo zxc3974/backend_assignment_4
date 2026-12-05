@@ -1,4 +1,23 @@
 /**
+ * Creates a standardized success response object.
+ */
+export const successResponse = (
+  message: string,
+  data: unknown = null,
+  count?: number
+) => ({
+  success: true,
+  message,
+  ...(typeof count === "number"
+    ? { count }
+    : Array.isArray(data)
+      ? { count: data.length }
+      : {}),
+  data,
+  timestamp: new Date().toISOString(),
+});
+
+/**
  * Creates a standardized error response object.
  * This ensures all API errors follow the same format for consistent client handling.
  *
@@ -7,10 +26,10 @@
  * @returns {object} A formatted error response object.
  */
 export const errorResponse = (message: string, code: string) => ({
-    success: false,
-    error: {
-        message,
-        code,
-    },
-    timestamp: new Date().toISOString(),
+  success: false,
+  error: {
+    message,
+    code,
+  },
+  timestamp: new Date().toISOString(),
 });

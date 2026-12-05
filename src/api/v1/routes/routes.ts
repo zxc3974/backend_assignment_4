@@ -1,7 +1,11 @@
-import { Router, Request, Express } from "express";
+import { Router } from "express";
 import { requireAuth } from "../middleware/auth.errorHandler.js";
-import { getLoansController } from "../controllers/controllers.js";
+import {
+  getLoansController,
+  signInController,
+} from "../controllers/controllers.js";
 
-export const router = Router()
+export const router = Router();
 
-router.get("/loans", requireAuth, getLoansController)
+router.post("/auth/signin", signInController);
+router.get("/loans", requireAuth, getLoansController);
