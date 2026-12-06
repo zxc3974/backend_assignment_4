@@ -92,6 +92,46 @@ export const getLoansController = (req: Request, res: Response): void => {
     .json(successResponse("Loans retrieved successfully", loanData));
 };
 
+/**
+ * GET /loans/:id
+ * Returns one loan. Caller must already be authenticated.
+ */
+export const getLoanController = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return next(
+        new ServiceError(
+          "Invalid loan id",
+          "INVALID_LOAN",
+          HTTP_STATUS.BAD_REQUEST
+        )
+      );
+    }
+
+    const loan = loanData.find((item) => item.id === id);
+    if (!loan) {
+      return next(
+        new ServiceError(
+          "Loan application not found",
+          "LOAN_NOT_FOUND",
+          HTTP_STATUS.NOT_FOUND
+        )
+      );
+    }
+
+    res
+      .status(HTTP_STATUS.OK)
+      .json(successResponse("Loan retrieved successfully", loan));
+  } catch (err) {
+    next(err);
+  }
+};
+
 const loanStatuses: LoanStatus[] = ["pending", "under_review", "flagged"];
 
 /**
