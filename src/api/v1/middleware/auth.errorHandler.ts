@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { AuthenticationError } from "./errors.js";
+import { AuthenticationError, AuthorizationError } from "./errors.js";
 import { auth } from "../../../config/firebaseConfig.js";
 import { userRoles } from "../../../data/users.js";
 
@@ -66,4 +66,21 @@ export const requireAuth = async (
       )
     );
   }
+};
+
+export const requireRole = (...roles: string[]) => {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    const role = req.user?.role;
+
+    if (!role || !roles.includes(role)) {
+      return next(
+        new AuthorizationError(
+          "Forbidden: Insufficient role",
+          "INSUFFICIENT_ROLE"
+        )
+      );
+    }
+
+    next();
+  };
 };

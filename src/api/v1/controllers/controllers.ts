@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from "express";
+import { HTTP_STATUS } from "../../../constants/httpConstants.js";
 import { loanData } from "../../../data/loans.js";
-import { AuthenticationError } from "../middleware/errors.js";
+import { Loan, LoanStatus } from "../types/loans.js";
+import { AuthenticationError, ServiceError } from "../middleware/errors.js";
 import { successResponse } from "../models/responseModel.js";
 
 interface FirebaseSignInResponse {
@@ -88,4 +90,114 @@ export const getLoansController = (req: Request, res: Response): void => {
   res
     .status(200)
     .json(successResponse("Loans retrieved successfully", loanData));
+};
+
+const loanStatuses: LoanStatus[] = ["pending", "under_review", "flagged"];
+
+/**
+ * POST /loans
+ * Creates a loan. Caller must already be authenticated as admin, officer, or manager.
+ */
+export const createLoanController = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  try {
+    const { applicant, amount } = req.body ?? {};
+
+    if (typeof applicant !== "string" || !applicant.trim()) {
+      return next(
+        new ServiceError(
+          "Applicant is required",
+          "INVALID_LOAN",
+          HTTP_STATUS.BAD_REQUEST
+        )
+      );
+    }
+
+    if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
+      return next(
+        new ServiceError(
+          "Amount must be a positive number",
+          "INVALID_LOAN",
+          HTTP_STATUS.BAD_REQUEST
+        )
+      );
+    }
+
+    const nextId =
+      loanData.reduce((max, loan) => Math.max(max, loan.id), 0) + 1;
+
+    const loan: Loan = {
+      id: nextId,
+      applicant: applicant.trim(),
+      amount,
+      status: "pending",
+      createdAt: new Date().toISOString(),
+    };
+
+    loanData.push(loan);
+
+    res.status(HTTP_STATUS.CREATED).json({
+      message: "Loan application created",
+      data: loan,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * PUT /loans/:id
+ * Updates a loan status. Caller must already be authenticated as staff.
+ */
+export const updateLoanController = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return next(
+        new ServiceError(
+          "Invalid loan id",
+          "INVALID_LOAN",
+          HTTP_STATUS.BAD_REQUEST
+        )
+      );
+    }
+
+    const loan = loanData.find((item) => item.id === id);
+    if (!loan) {
+      return next(
+        new ServiceError(
+          "Loan not found",
+          "LOAN_NOT_FOUND",
+          HTTP_STATUS.NOT_FOUND
+        )
+      );
+    }
+
+    const { status } = req.body ?? {};
+    if (!loanStatuses.includes(status)) {
+      return next(
+        new ServiceError(
+          "Invalid loan status",
+          "INVALID_LOAN",
+          HTTP_STATUS.BAD_REQUEST
+        )
+      );
+    }
+
+    loan.status = status;
+
+    res.status(HTTP_STATUS.OK).json({
+      message: "Loan application updated",
+      data: loan,
+    });
+  } catch (err) {
+    next(err);
+  }
 };
