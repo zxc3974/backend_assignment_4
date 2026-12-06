@@ -61,8 +61,8 @@ export const requireAuth = async (
   } catch {
     next(
       new AuthenticationError(
-        "Unauthorized: Invalid or expired token",
-        "INVALID_TOKEN"
+        "Unauthorized: Invalid token",
+        "TOKEN_INVALID"
       )
     );
   }

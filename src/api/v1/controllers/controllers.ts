@@ -173,7 +173,7 @@ export const updateLoanController = (
     if (!loan) {
       return next(
         new ServiceError(
-          "Loan not found",
+          "Loan application not found",
           "LOAN_NOT_FOUND",
           HTTP_STATUS.NOT_FOUND
         )
