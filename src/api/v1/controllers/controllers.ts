@@ -201,3 +201,43 @@ export const updateLoanController = (
     next(err);
   }
 };
+
+/**
+ * DELETE /loans/:id
+ * Deletes a loan. Caller must already be authenticated as admin.
+ */
+export const deleteLoanController = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return next(
+        new ServiceError(
+          "Invalid loan id",
+          "INVALID_LOAN",
+          HTTP_STATUS.BAD_REQUEST
+        )
+      );
+    }
+
+    const index = loanData.findIndex((item) => item.id === id);
+    if (index === -1) {
+      return next(
+        new ServiceError(
+          "Loan application not found",
+          "LOAN_NOT_FOUND",
+          HTTP_STATUS.NOT_FOUND
+        )
+      );
+    }
+
+    loanData.splice(index, 1);
+
+    res.sendStatus(HTTP_STATUS.NO_CONTENT);
+  } catch (err) {
+    next(err);
+  }
+};
