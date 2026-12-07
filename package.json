@@ -16,13 +16,15 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.2.1",
-    "firebase-admin": "^14.5.1"
+    "firebase-admin": "^14.5.1",
+    "morgan": "^1.12.1"
   },
   "devDependencies": {
     "@swc/core": "^1.16.30",
     "@swc/jest": "^0.2.39",
     "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
+    "@types/morgan": "^1.9.10",
     "@types/node": "^26.6.4",
     "@types/supertest": "^7.2.1",
     "jest": "^30.5.2",

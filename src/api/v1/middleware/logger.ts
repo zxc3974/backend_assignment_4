@@ -1,9 +1,14 @@
 import morgan, { StreamOptions } from "morgan";
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "node:url";
+
+const logsDir = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "../../../../logs"
+);
 
 // Ensure logs directory exists
-const logsDir = path.join(__dirname, "../../../logs");
 if (!fs.existsSync(logsDir)) {
     fs.mkdirSync(logsDir, { recursive: true });
 }

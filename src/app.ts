@@ -1,9 +1,17 @@
 import express from "express";
 import { router } from "./api/v1/routes/routes.js";
 import errorHandler from "./api/v1/middleware/errorHandler.js";
+import {
+  accessLogger,
+  consoleLogger,
+  errorLogger,
+} from "./api/v1/middleware/logger.js";
 
 const app = express();
 
+app.use(consoleLogger);
+app.use(accessLogger);
+app.use(errorLogger);
 app.use(express.json());
 
 app.get("/api/v1/health", (req, res) => {
